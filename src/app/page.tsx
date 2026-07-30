@@ -20,9 +20,8 @@ export default function Home() {
         </h1>
 
         <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--muted)] sm:mt-6 sm:text-lg">
-          Verify your business identity and mask your personal number
-          <br className="hidden sm:block" /> on calls without sharing your
-          private contact details.
+        We're building privacy-first calling for businesses.
+          <br className="hidden sm:block" /> 
         </p>
 
         <div className="mt-10 flex w-full max-w-sm items-center gap-3 px-4 sm:mt-12 sm:px-0">
