@@ -97,10 +97,14 @@ export default function SignupForm() {
         className="w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-base text-white placeholder:text-white/40 outline-none transition focus:border-[var(--input-focus)] disabled:opacity-60"
       />
 
+      <p className="mt-1 text-center text-xs text-white/40">
+        This is temporarily unavailable — we&apos;re fixing it.
+      </p>
+
       <button
         type="submit"
         disabled={pending}
-        className="mt-1 w-full rounded-lg bg-white px-4 py-3 text-base font-medium text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-lg bg-white px-4 py-3 text-base font-medium text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Submitting…" : "Join waitlist"}
       </button>
