@@ -35,11 +35,14 @@ export default function Home() {
       </main>
 
       <footer className="relative z-10 flex items-center justify-between gap-4 px-5 pb-6 sm:px-8 sm:pb-8 lg:px-12">
-        <p className="text-[0.625rem] leading-snug text-white/50 sm:text-[0.6875rem]">
-          © 2026 Kallcon Technologies Pvt Ltd.
-          <br />
-          All rights reserved.
-        </p>
+        <div className="text-white/50">
+          <p className="text-[0.6875rem] leading-snug sm:text-xs">
+            © 2026 Kallcon Technologies Pvt Ltd.
+          </p>
+          <p className="text-[0.5625rem] leading-snug sm:text-[0.625rem]">
+            All rights reserved.
+          </p>
+        </div>
         <div className="flex items-center gap-3 sm:gap-4">
           <a
             href="https://www.linkedin.com/company/kallcon/"
