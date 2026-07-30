@@ -15,8 +15,8 @@ export default function Home() {
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-16 pt-10 text-center sm:px-8 sm:pb-20 sm:pt-6">
         <JunoBadge />
 
-        <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:mt-8 sm:text-5xl md:text-6xl lg:text-[4.25rem]">
-          Your Number Your Rules
+        <h1 className="mt-6 whitespace-nowrap text-[clamp(1.35rem,6.8vw,4.25rem)] font-semibold leading-[1.1] tracking-tight sm:mt-8">
+          Your number your rules
         </h1>
 
         <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--muted)] sm:mt-6 sm:text-lg">
@@ -25,9 +25,13 @@ export default function Home() {
           private contact details.
         </p>
 
-        <p className="mt-10 text-xl font-medium tracking-tight text-white/90 sm:mt-12 sm:text-2xl">
-          Join our waiting list!
-        </p>
+        <div className="mt-10 flex w-full max-w-sm items-center gap-3 px-4 sm:mt-12 sm:px-0">
+          <span className="h-px flex-1 bg-white/20" aria-hidden />
+          <p className="shrink-0 text-xs font-normal tracking-wide text-white/45">
+            Join our waiting list!
+          </p>
+          <span className="h-px flex-1 bg-white/20" aria-hidden />
+        </div>
 
         <SignupForm />
       </main>

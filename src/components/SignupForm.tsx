@@ -96,7 +96,7 @@ export default function SignupForm() {
         disabled={pending}
         className="mt-1 w-full rounded-lg bg-white px-4 py-3 text-base font-medium text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Submitting…" : "Join Waitlist"}
+        {pending ? "Submitting…" : "Join waitlist"}
       </button>
 
       <div
