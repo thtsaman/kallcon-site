@@ -9,9 +9,12 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Kallcon",
+  title: "kallcon- Privacy First Calling App",
   description:
     "Verify your business identity and mask your personal number on calls.",
+  icons: {
+    icon: "/images/image.png",
+  },
 };
 
 export default function RootLayout({

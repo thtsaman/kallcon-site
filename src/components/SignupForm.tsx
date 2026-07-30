@@ -21,18 +21,24 @@ export default function SignupForm() {
     initialState
   );
   const [clientError, setClientError] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (state?.success) {
-      formRef.current?.reset();
-      setClientError(null);
-    }
+    if (!state?.success) return;
+
+    formRef.current?.reset();
+    setClientError(null);
+    setShowSuccess(true);
+
+    const timeout = setTimeout(() => setShowSuccess(false), 2000);
+    return () => clearTimeout(timeout);
   }, [state]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setClientError(null);
+    setShowSuccess(false);
 
     const formData = new FormData(e.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
@@ -104,7 +110,7 @@ export default function SignupForm() {
         role="status"
         aria-live="polite"
       >
-        {state?.success === true && !clientError && (
+        {showSuccess && !clientError && (
           <p className="text-emerald-400">Thanks — you&apos;re on the list.</p>
         )}
         {errorMessage && <p className="text-red-400">{errorMessage}</p>}
