@@ -97,10 +97,6 @@ export default function SignupForm() {
         className="w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-base text-white placeholder:text-white/40 outline-none transition focus:border-[var(--input-focus)] disabled:opacity-60"
       />
 
-      <p className="mt-1 text-center text-xs text-white/40">
-        This is temporarily unavailable — we&apos;re fixing it.
-      </p>
-
       <button
         type="submit"
         disabled={pending}
@@ -115,7 +111,7 @@ export default function SignupForm() {
         aria-live="polite"
       >
         {showSuccess && !clientError && (
-          <p className="text-emerald-400">Thanks — you&apos;re on the list.</p>
+          <p className="text-emerald-400">You&apos;re on the list!</p>
         )}
         {errorMessage && <p className="text-red-400">{errorMessage}</p>}
       </div>

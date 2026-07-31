@@ -1,35 +1,11 @@
 "use server";
 
-import { promises as fs } from "fs";
-import path from "path";
-
-export type Submission = {
-  name: string;
-  email: string;
-  submittedAt: string;
-};
-
 export type SubmitResult =
   | { success: true }
   | { success: false; error: string };
 
-const DATA_DIR = path.join(process.cwd(), "lib", "data");
-const DATA_FILE = path.join(DATA_DIR, "submissions.json");
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-async function ensureDataFile(): Promise<Submission[]> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf-8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Submission[]) : [];
-  } catch {
-    await fs.writeFile(DATA_FILE, "[]", "utf-8");
-    return [];
-  }
-}
+const FRIENDLY_ERROR = "Something went wrong, please try again";
 
 export async function submitSignup(
   _prev: SubmitResult | null,
@@ -46,19 +22,33 @@ export async function submitSignup(
     return { success: false, error: "Please enter a valid email address." };
   }
 
+  const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
+  if (!scriptUrl) {
+    return { success: false, error: FRIENDLY_ERROR };
+  }
+
   try {
-    const submissions = await ensureDataFile();
-    submissions.push({
-      name,
-      email,
-      submittedAt: new Date().toISOString(),
+    const res = await fetch(scriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ name, email }),
+      redirect: "follow",
     });
-    await fs.writeFile(DATA_FILE, JSON.stringify(submissions, null, 2), "utf-8");
-    return { success: true };
-  } catch {
+
+    const data = (await res.json()) as {
+      result?: string;
+      message?: string;
+    };
+
+    if (data.result === "success") {
+      return { success: true };
+    }
+
     return {
       success: false,
-      error: "Something went wrong. Please try again.",
+      error: data.message?.trim() || FRIENDLY_ERROR,
     };
+  } catch {
+    return { success: false, error: FRIENDLY_ERROR };
   }
 }
