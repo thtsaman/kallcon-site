@@ -34,6 +34,9 @@ export default function Home() {
         <SignupForm />
       </main>
 
+
+
+
       <footer className="relative z-10 flex items-center justify-between gap-4 px-5 pb-6 sm:px-8 sm:pb-8 lg:px-12">
         <div className="text-white/50">
           <p className="text-[0.6875rem] leading-snug sm:text-xs">
