@@ -1,8 +1,18 @@
 "use server";
 
+export type EnvDebug = {
+  googleScriptUrlPresent: boolean;
+  googleScriptUrlLength: number;
+  nextPublicPresent: boolean;
+  nextPublicLength: number;
+  relatedKeys: string[];
+  allKeysSample: string[];
+  resolvedFrom: "GOOGLE_SCRIPT_URL" | "NEXT_PUBLIC_GOOGLE_SCRIPT_URL" | "none";
+};
+
 export type SubmitResult =
-  | { success: true }
-  | { success: false; error: string };
+  | { success: true; debug: EnvDebug }
+  | { success: false; error: string; debug: EnvDebug };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,44 +21,69 @@ function errorMessage(error: unknown): string {
   return String(error);
 }
 
+function collectEnvDebug(): EnvDebug {
+  const relatedKeys = Object.keys(process.env)
+    .filter((k) => /GOOGLE|SCRIPT|NEXT_PUBLIC/i.test(k))
+    .sort();
+
+  const google = process.env.GOOGLE_SCRIPT_URL;
+  const nextPublic = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
+
+  let resolvedFrom: EnvDebug["resolvedFrom"] = "none";
+  if (google) resolvedFrom = "GOOGLE_SCRIPT_URL";
+  else if (nextPublic) resolvedFrom = "NEXT_PUBLIC_GOOGLE_SCRIPT_URL";
+
+  return {
+    googleScriptUrlPresent: !!google,
+    googleScriptUrlLength: google?.length ?? 0,
+    nextPublicPresent: !!nextPublic,
+    nextPublicLength: nextPublic?.length ?? 0,
+    relatedKeys,
+    allKeysSample: Object.keys(process.env).sort().slice(0, 40),
+    resolvedFrom,
+  };
+}
+
+function resolveScriptUrl(): string | undefined {
+  return (
+    process.env.GOOGLE_SCRIPT_URL ||
+    process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL ||
+    undefined
+  );
+}
+
 export async function submitSignup(
   _prev: SubmitResult | null,
   formData: FormData
 ): Promise<SubmitResult> {
-  const relatedEnvKeys = Object.keys(process.env).filter(
-    (k) => /GOOGLE|SCRIPT|NEXT_PUBLIC/i.test(k)
-  );
-
-  console.log(
-    "ENV CHECK — GOOGLE_SCRIPT_URL present:",
-    !!process.env.GOOGLE_SCRIPT_URL
-  );
-  console.log(
-    "ENV CHECK — value length:",
-    process.env.GOOGLE_SCRIPT_URL?.length ?? 0
-  );
-  console.log("ENV CHECK — related env keys:", relatedEnvKeys);
-  console.log(
-    "ENV CHECK — all env keys:",
-    Object.keys(process.env).sort()
-  );
+  const debug = collectEnvDebug();
 
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
 
   if (!name || !email) {
-    return { success: false, error: "Name and email are required." };
+    return {
+      success: false,
+      error: "Name and email are required.",
+      debug,
+    };
   }
 
   if (!EMAIL_RE.test(email)) {
-    return { success: false, error: "Please enter a valid email address." };
+    return {
+      success: false,
+      error: "Please enter a valid email address.",
+      debug,
+    };
   }
 
-  const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
+  const scriptUrl = resolveScriptUrl();
   if (!scriptUrl) {
     return {
       success: false,
-      error: `GOOGLE_SCRIPT_URL is not set. present=${!!process.env.GOOGLE_SCRIPT_URL} length=${process.env.GOOGLE_SCRIPT_URL?.length ?? 0} relatedKeys=[${relatedEnvKeys.join(", ")}]`,
+      error:
+        "GOOGLE_SCRIPT_URL is not set in the server runtime. On Amplify, add amplify.yml so the var is written to .env.production at build time, then redeploy.",
+      debug,
     };
   }
 
@@ -69,11 +104,12 @@ export async function submitSignup(
       return {
         success: false,
         error: `Non-JSON response (HTTP ${res.status}): ${rawBody.slice(0, 300) || errorMessage(parseError)}`,
+        debug,
       };
     }
 
     if (data.result === "success") {
-      return { success: true };
+      return { success: true, debug };
     }
 
     return {
@@ -81,11 +117,13 @@ export async function submitSignup(
       error:
         data.message?.trim() ||
         `Script returned failure (HTTP ${res.status}): ${rawBody.slice(0, 300)}`,
+      debug,
     };
   } catch (error) {
     return {
       success: false,
       error: `Fetch failed: ${errorMessage(error)}`,
+      debug,
     };
   }
 }
