@@ -115,12 +115,6 @@ export default function SignupForm() {
         )}
         {errorMessage && <p className="text-red-400">{errorMessage}</p>}
       </div>
-
-      {state?.debug && (
-        <pre className="mt-2 max-h-48 overflow-auto rounded-lg border border-white/20 bg-black/60 p-3 text-left text-[11px] leading-4 text-amber-200 whitespace-pre-wrap break-all">
-          {JSON.stringify(state.debug, null, 2)}
-        </pre>
-      )}
     </form>
   );
 }
