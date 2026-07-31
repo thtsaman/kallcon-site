@@ -15,6 +15,24 @@ export async function submitSignup(
   _prev: SubmitResult | null,
   formData: FormData
 ): Promise<SubmitResult> {
+  const relatedEnvKeys = Object.keys(process.env).filter(
+    (k) => /GOOGLE|SCRIPT|NEXT_PUBLIC/i.test(k)
+  );
+
+  console.log(
+    "ENV CHECK — GOOGLE_SCRIPT_URL present:",
+    !!process.env.GOOGLE_SCRIPT_URL
+  );
+  console.log(
+    "ENV CHECK — value length:",
+    process.env.GOOGLE_SCRIPT_URL?.length ?? 0
+  );
+  console.log("ENV CHECK — related env keys:", relatedEnvKeys);
+  console.log(
+    "ENV CHECK — all env keys:",
+    Object.keys(process.env).sort()
+  );
+
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
 
@@ -30,7 +48,7 @@ export async function submitSignup(
   if (!scriptUrl) {
     return {
       success: false,
-      error: "GOOGLE_SCRIPT_URL is not set in the environment.",
+      error: `GOOGLE_SCRIPT_URL is not set. present=${!!process.env.GOOGLE_SCRIPT_URL} length=${process.env.GOOGLE_SCRIPT_URL?.length ?? 0} relatedKeys=[${relatedEnvKeys.join(", ")}]`,
     };
   }
 
