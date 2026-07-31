@@ -11,7 +11,7 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "kallcon- Privacy First Calling App",
   description:
-    "Verify your business identity and mask your personal number on calls.",
+    "Kallcon is a privacy-first phonebook that helps you stay reachable while keeping your number protected.",
   manifest: "/site.webmanifest",
   icons: {
     icon: [
