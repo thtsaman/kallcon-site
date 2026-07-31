@@ -5,7 +5,11 @@ export type SubmitResult =
   | { success: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FRIENDLY_ERROR = "Something went wrong, please try again";
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return String(error);
+}
 
 export async function submitSignup(
   _prev: SubmitResult | null,
@@ -24,8 +28,10 @@ export async function submitSignup(
 
   const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
   if (!scriptUrl) {
-    console.error("[submitSignup] GOOGLE_SCRIPT_URL is not set");
-    return { success: false, error: FRIENDLY_ERROR };
+    return {
+      success: false,
+      error: "GOOGLE_SCRIPT_URL is not set in the environment.",
+    };
   }
 
   try {
@@ -37,36 +43,31 @@ export async function submitSignup(
     });
 
     const rawBody = await res.text();
-    console.error("[submitSignup] response", {
-      status: res.status,
-      ok: res.ok,
-      url: res.url,
-      body: rawBody.slice(0, 500),
-    });
 
     let data: { result?: string; message?: string };
     try {
       data = JSON.parse(rawBody) as { result?: string; message?: string };
     } catch (parseError) {
-      console.error("[submitSignup] failed to parse JSON", {
-        parseError,
-        status: res.status,
-        body: rawBody.slice(0, 500),
-      });
-      return { success: false, error: FRIENDLY_ERROR };
+      return {
+        success: false,
+        error: `Non-JSON response (HTTP ${res.status}): ${rawBody.slice(0, 300) || errorMessage(parseError)}`,
+      };
     }
 
     if (data.result === "success") {
       return { success: true };
     }
 
-    console.error("[submitSignup] script returned failure", data);
     return {
       success: false,
-      error: data.message?.trim() || FRIENDLY_ERROR,
+      error:
+        data.message?.trim() ||
+        `Script returned failure (HTTP ${res.status}): ${rawBody.slice(0, 300)}`,
     };
   } catch (error) {
-    console.error("[submitSignup] fetch failed", error);
-    return { success: false, error: FRIENDLY_ERROR };
+    return {
+      success: false,
+      error: `Fetch failed: ${errorMessage(error)}`,
+    };
   }
 }
